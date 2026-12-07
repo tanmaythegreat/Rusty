@@ -384,3 +384,29 @@ fn Bellman_Ford_Algorithm(edges:Vec<(usize,usize,i64)>){
 		}
 	}
 }
+
+
+fn toposort(adj: &Vec<Vec<usize>>) -> Option<Vec<usize>> {
+	let n = adj.len();
+	let mut indeg = vec![0usize; n];
+	for u in 0..n {
+		for &v in &adj[u] {
+			indeg[v] += 1;
+		}
+	}
+
+	let mut stack: Vec<usize> = (0..n).filter(|&i| indeg[i] == 0).collect();
+	let mut order = Vec::with_capacity(n);
+
+	while let Some(u) = stack.pop() {
+		order.push(u);
+		for &v in &adj[u] {
+			indeg[v] -= 1;
+			if indeg[v] == 0 {
+				stack.push(v);
+			}
+		}
+	}
+
+	if order.len() == n { Some(order) } else { None }
+}

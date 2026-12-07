@@ -44,6 +44,7 @@ fn int3<T, U,V>() -> (T, U,V) where
 		it.next().unwrap().parse::<V>().unwrap(),
 	)
 }
+
 #[inline(always)]
 fn int4<T, U,V,W>() -> (T, U,V,W) where
 	T: FromStr,

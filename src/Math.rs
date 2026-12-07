@@ -4,7 +4,7 @@ use std::random::random;
 /// Greatest Common Divisor  
 /// Time: O(log(min(a, b)))  
 #[inline]
-fn gcd(mut a: u64, mut b: u64) -> u64 {
+fn gcd(mut a: usize, mut b: usize) -> usize{
 	while b != 0 {
 		let r = a % b;
 		a = b;

@@ -1,7 +1,9 @@
 use std::fmt;
+use std::iter::FromIterator;
 use std::ops::{Add, Mul, Index, IndexMut};
 use std::ops::{BitAnd, BitOr, BitXor, Not, Shl, Shr};
 use std::ops::Index;
+
 
 // region BoolVec
 const BITS: usize = usize::BITS as usize;
@@ -265,6 +267,43 @@ impl std::fmt::Display for BoolVec {
 			write!(f, "{}", if self[i] { 1 } else { 0 })?;
 		}
 		write!(f, "]")
+	}
+}
+impl std::fmt::Debug for BoolVec {
+	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+		write!(f, "[")?;
+		for i in 0..self.len {
+			if i > 0 { write!(f, ", ")?; }
+			write!(f, "{}", if self[i] { 1 } else { 0 })?;
+		}
+		write!(f, "]")
+	}
+}
+impl Extend<bool> for BoolVec {
+	fn extend<I: IntoIterator<Item = bool>>(&mut self, iter: I) {
+		let iter = iter.into_iter();
+		// reserve words for the iterator's lower-bound size hint
+		let (lower, _) = iter.size_hint();
+		let needed_words = (self.len + lower).div_ceil(BITS);
+		self.data.reserve(needed_words.saturating_sub(self.data.len()));
+		for b in iter {
+			self.push(b);
+		}
+	}
+}
+
+impl FromIterator<bool> for BoolVec {
+	fn from_iter<I: IntoIterator<Item = bool>>(iter: I) -> Self {
+		let mut bv = BoolVec::new();
+		bv.extend(iter);
+		bv
+	}
+}
+
+// lets you collect from `.iter()` on a Vec<bool> / slice without `.copied()`
+impl<'a> FromIterator<&'a bool> for BoolVec {
+	fn from_iter<I: IntoIterator<Item = &'a bool>>(iter: I) -> Self {
+		iter.into_iter().copied().collect()
 	}
 }
 // endregion
